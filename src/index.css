@@ -34,7 +34,7 @@ a { color: var(--brand); }
 .brand img { width: 32px; height: 32px; }
 .top button { background: transparent; color: var(--muted); border: 0; font-weight: 500; }
 .tabs { display: flex; gap: 2px; overflow-x: auto; max-width: 1100px; margin: auto; padding: 0 8px; scrollbar-width: none; }
-.tabs button { background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px; white-space: nowrap; font-weight: 500; }
+.tabs button { flex: none; background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px; white-space: nowrap; font-weight: 500; }
 .tabs button.on { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
 .badge { display: inline-block; background: var(--brand); color: #fff; border-radius: 99px; font-size: 12px; font-weight: 600; padding: 0 7px; margin-inline-start: 6px; }
 
@@ -52,6 +52,7 @@ textarea { min-height: 90px; resize: vertical; }
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
 button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+button { flex-shrink: 0; }
 button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
 button.danger { color: var(--red); }
 button.link { border: 0; background: none; color: var(--brand); padding: 0; min-height: 0; text-decoration: underline; }
@@ -107,3 +108,13 @@ img.avatar.photo { object-fit: cover; background: var(--line); }
 button.ghost { background: transparent; color: #fff; border: 1px solid #ffffff88; }
 button.onbrand { background: #fff; color: #b4532a; border-color: #fff; }
 .hero h1 { color: #fff; }
+@media (max-width: 600px) {
+  .top .in { padding: 10px 12px 2px; }
+  .brand { font-size: 16px; }
+  .tabs { padding: 0 4px; mask-image: linear-gradient(to right, #000 85%, transparent); }
+  .tabs button { padding: 10px 10px; font-size: 15px; }
+  main { padding: 16px 12px 60px; }
+  .card { padding: 16px; }
+  h1 { font-size: 26px; }
+  .seg button { min-width: 0; padding: 8px 10px; }
+}

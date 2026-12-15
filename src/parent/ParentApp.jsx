@@ -34,7 +34,7 @@ export default function ParentApp({ profile, signOut }) {
     )
   }
 
-  const tabs = [['cocugum', kids.length > 1 ? 'Çocuklarım' : 'Çocuğum'], ['bildir', 'Gelemeyecek bildir'], ['duyurular', 'Duyurular']]
+  const tabs = [['cocugum', kids.length > 1 ? 'Çocuklarım' : 'Çocuğum'], ['bildir', 'Gelemeyecek'], ['duyurular', 'Duyurular']]
 
   return (
     <>

@@ -38,7 +38,7 @@ export default function CoachApp({ signOut }) {
   const tabs = [
     ['sporcular', 'Sporcular'],
     ['yoklama', 'Yoklama'],
-    ['bildirimler', 'Devamsızlık bildirimleri', unseen],
+    ['bildirimler', 'Bildirimler', unseen],
     ['duyurular', 'Duyurular'],
     ['veliler', 'Veliler', pending],
     ['testler', 'Testler'],
