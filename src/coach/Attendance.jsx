@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
-import { fmtDate, initials, today, useAsync } from '../ui'
+import { fmtDate, today, useAsync } from '../ui'
+import { Avatar, usePhotoUrls } from '../photos'
 
 const STATES = [['geldi', 'Geldi'], ['gelmedi', 'Gelmedi'], ['izinli', 'İzinli']]
 
@@ -12,6 +13,7 @@ export default function Attendance({ athletes }) {
   const [reports, setReports] = useState({})
   const [msg, setMsg] = useState('')
   const { busy, err, run } = useAsync()
+  const photos = usePhotoUrls(athletes)
 
   useEffect(() => {
     let live = true
@@ -69,7 +71,7 @@ export default function Attendance({ athletes }) {
           {list.map((a) => (
             <li key={a.id} className="row between">
               <span className="row" style={{ gap: 10 }}>
-                <span className="avatar">{initials(a.full_name)}</span>
+                <Avatar name={a.full_name} url={photos[a.id]} />
                 <span><b>{a.full_name}</b>
                   {reports[a.id] && <><br /><span className="pill amber">Veli bildirdi: {reports[a.id].reason}</span></>}
                 </span>

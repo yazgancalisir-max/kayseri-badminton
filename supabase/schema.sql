@@ -21,6 +21,7 @@ create table if not exists public.athletes (
   school text default '',
   health_notes text default '',
   active boolean not null default true,
+  photo_path text,
   created_at timestamptz not null default now()
 );
 

@@ -95,3 +95,6 @@ button:disabled { opacity: .5; cursor: default; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { text-align: start; padding: 8px 6px; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 500; font-size: 13px; }
+img.avatar.photo { object-fit: cover; background: var(--line); }
+.hero img.avatar.photo { border: 3px solid var(--yellow); }
+button.ghost { background: transparent; color: #fff; border: 1px solid #ffffff88; }

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { TopBar } from '../App'
-import { fmtShort, initials, today, useAsync } from '../ui'
+import { fmtShort, today, useAsync } from '../ui'
+import { Avatar, usePhotoUrls } from '../photos'
 import AthleteDetail from './AthleteDetail'
 import Attendance from './Attendance'
 import Reports from './Reports'
@@ -80,6 +81,7 @@ function AthleteList({ athletes, open, reload }) {
     (!cat || a.category === cat) &&
     a.full_name.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr')))
   const nameOf = (id) => athletes.find((a) => a.id === id)?.full_name || ''
+  const photos = usePhotoUrls(athletes)
 
   return (
     <>
@@ -113,7 +115,7 @@ function AthleteList({ athletes, open, reload }) {
         <div className="grid">
           {list.map((a) => (
             <button key={a.id} className="card ath" onClick={() => open(a.id)} style={{ marginBottom: 0 }}>
-              <span className="avatar">{initials(a.full_name)}</span>
+              <Avatar name={a.full_name} url={photos[a.id]} />
               <span>
                 <b>{a.full_name}</b><br />
                 <span className="muted small">
@@ -138,6 +140,7 @@ export function AthleteForm({ athlete, onDone }) {
     e.preventDefault()
     const row = { ...f, birth_year: f.birth_year ? Number(f.birth_year) : null }
     delete row.created_at
+    delete row.photo_path
     const r = await run(() => athlete
       ? supabase.from('athletes').update(row).eq('id', athlete.id)
       : supabase.from('athletes').insert(row))

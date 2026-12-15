@@ -11,7 +11,7 @@ Gizlilik veritabanı kurallarıyla (Supabase Row Level Security) sağlanır: vel
 ## Kurulum
 
 ### 1. Supabase
-1. Supabase projesinde **SQL Editor > New query** aç, `supabase/schema.sql` dosyasının tamamını yapıştır ve **Run** de.
+1. Supabase projesinde **SQL Editor > New query** aç, `supabase/schema.sql` dosyasının tamamını yapıştır ve **Run** de. Ardından aynı şekilde `supabase/002_fotograflar.sql` dosyasını çalıştır (sporcu fotoğrafları için).
 2. **Authentication > Sign In / Providers > Email** altında **Confirm email** seçeneğini kapat. (Supabase'in ücretsiz e-posta servisi saatte birkaç e-postayla sınırlı. Kapatınca veliler e-posta onayı beklemeden kaydolur.)
 3. **Project Settings > API** sayfasından **Project URL** ve **anon public** anahtarını kopyala.
 

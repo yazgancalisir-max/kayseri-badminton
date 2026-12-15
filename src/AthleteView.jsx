@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
-import { LineChart, SCORE_LABELS, Scores, StatusPill, fmtDate, initials, today, useAsync } from './ui'
+import { LineChart, SCORE_LABELS, Scores, StatusPill, fmtDate, today, useAsync } from './ui'
 import { AthleteForm } from './coach/CoachApp'
+import { Avatar, PhotoUpload, usePhotoUrls } from './photos'
 
 // Sporcunun sayfası. coach=true ise ekleme/silme formları ve özel notlar görünür.
 export default function AthleteView({ id, coach }) {
@@ -13,6 +14,7 @@ export default function AthleteView({ id, coach }) {
   const [att, setAtt] = useState([])
   const [notes, setNotes] = useState([])
   const [editing, setEditing] = useState(false)
+  const photos = usePhotoUrls(a ? [a] : [])
 
   const load = useCallback(async () => {
     const q = (t) => supabase.from(t).select('*').eq('athlete_id', id)
@@ -45,12 +47,17 @@ export default function AthleteView({ id, coach }) {
   return (
     <>
       <div className="hero">
-        <span className="avatar">{initials(a.full_name)}</span>
+        <Avatar name={a.full_name} url={photos[a.id]} size={88} />
         <div style={{ flex: 1 }}>
           <h1>{a.full_name}</h1>
           <div>{[a.category, a.birth_year && `${a.birth_year} doğumlu`, a.hand && `${a.hand} el`, a.school].filter(Boolean).join(' · ')}</div>
         </div>
-        {coach && <button onClick={() => setEditing(!editing)} style={{ background: '#fff', color: 'var(--green)' }}>Bilgileri düzenle</button>}
+        {coach && (
+          <div className="row">
+            <PhotoUpload athlete={a} onDone={load} />
+            <button onClick={() => setEditing(!editing)} style={{ background: '#fff', color: 'var(--green)' }}>Bilgileri düzenle</button>
+          </div>
+        )}
       </div>
       {editing && <AthleteForm athlete={a} onDone={() => { setEditing(false); load() }} />}
       {coach && a.health_notes && <div className="notice"><b>Sağlık notu:</b> {a.health_notes}</div>}
