@@ -8,6 +8,7 @@ export default function App() {
   const [session, setSession] = useState(undefined)
   const [profile, setProfile] = useState(null)
   const [recovery, setRecovery] = useState(false)
+  const [profileErr, setProfileErr] = useState('')
 
   useEffect(() => {
     if (!configured) return
@@ -20,9 +21,12 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!session) { setProfile(null); return }
+    if (!session) { setProfile(null); setProfileErr(''); return }
     supabase.from('profiles').select('*').eq('id', session.user.id).single()
-      .then(({ data }) => setProfile(data))
+      .then(({ data, error }) => {
+        setProfile(data)
+        setProfileErr(error ? error.message : '')
+      })
   }, [session])
 
   if (!configured) {
@@ -35,6 +39,16 @@ export default function App() {
   }
   if (session === undefined) return <div className="center muted">Yükleniyor…</div>
   if (!session || recovery) return <Login recovery={recovery} onDone={() => setRecovery(false)} />
+  if (!profile && profileErr) {
+    return (
+      <div className="center"><div className="card login stack">
+        <h2>Profil yüklenemedi</h2>
+        <p>Hesabınıza ait bilgiler alınamadı. Lütfen antrenöre haber verin.</p>
+        <p className="muted small">Hata: {profileErr}</p>
+        <button onClick={() => supabase.auth.signOut()}>Çıkış yap</button>
+      </div></div>
+    )
+  }
   if (!profile) return <div className="center muted">Profil yükleniyor…</div>
 
   const signOut = () => supabase.auth.signOut()
