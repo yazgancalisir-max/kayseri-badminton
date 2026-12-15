@@ -63,8 +63,8 @@ export default function Overview({ profile, athletes, unseen, pending, go }) {
         </button>
       </div>
 
-      <div className="cols2">
-        <div className="card">
+      <div className="dash">
+        <div className="card tall">
           <div className="row between"><h2 style={{ margin: 0 }}>Gelemeyecekler</h2>
             <button className="link small" onClick={() => go('bildirimler')}>Tümü</button></div>
           {reports.length === 0 && <p className="muted">Yaklaşan devamsızlık bildirimi yok.</p>}
@@ -82,7 +82,6 @@ export default function Overview({ profile, athletes, unseen, pending, go }) {
           </ul>
         </div>
 
-        <div>
           <div className="card">
             <h2>Hızlı işlemler</h2>
             <div className="quick">
@@ -103,7 +102,6 @@ export default function Overview({ profile, athletes, unseen, pending, go }) {
               </>
             ) : <p className="muted" style={{ margin: 0 }}>Henüz duyuru yok.</p>}
           </div>
-        </div>
       </div>
     </>
   )

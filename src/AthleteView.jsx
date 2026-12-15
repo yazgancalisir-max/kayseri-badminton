@@ -85,7 +85,7 @@ export default function AthleteView({ id, coach }) {
         )}
       </div>
 
-      <div className="grid">
+      <div className="cols2">
         <div className="card">
           <h2>Antrenör geri bildirimleri</h2>
           {coach && <FeedbackForm athleteId={id} onDone={load} />}
@@ -126,7 +126,7 @@ export default function AthleteView({ id, coach }) {
         <h2>Gelişim ölçümleri</h2>
         {coach && <MeasureForm athleteId={id} tests={tests} onDone={load} />}
         {meas.length === 0 && <p className="muted">Henüz ölçüm yok.</p>}
-        <div className="grid">
+        <div className="cols2 flat">
           {tests.filter((t) => meas.some((m) => m.test_id === t.id)).map((t) => {
             const rows = meas.filter((m) => m.test_id === t.id)
             const last = rows[rows.length - 1]

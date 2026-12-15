@@ -169,9 +169,19 @@ button.onbrand { background: #fff; color: #b5462b; border-color: #fff; }
   .auth { grid-template-rows: auto 1fr; }
   .auth .form { place-items: start center; padding: 20px 12px 40px; }
 }
-.cols2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.cols2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: stretch; margin-bottom: 16px; }
+.cols2 > .card { margin-bottom: 0; }
+.cols2.flat { margin-bottom: 0; gap: 24px; }
+.dash { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: auto; margin-bottom: 16px; }
+.dash > .card { margin-bottom: 0; display: flex; flex-direction: column; }
+.dash > .tall { grid-row: span 2; }
+.dash > .card .list { flex: 1; }
+@media (max-width: 760px) { .dash { grid-template-columns: minmax(0, 1fr); } .dash > .tall { grid-row: auto; } }
+.tiles { align-items: stretch; }
+.tile { align-content: start; }
 [hidden] { display: none !important; }
-.ath .grow > span { display: block; }
+.ath .grow > span:not(.row) { display: block; }
+.ath .grow > .row { display: flex; }
 @media (max-width: 600px) { .hero { padding: 18px; } .hero h1 { font-size: 24px; } }
 .auth .side .brand img { width: 56px; height: 56px; }
 .auth .crest { width: min(220px, 40vw); aspect-ratio: 1; border-radius: 50%; background: #fff; padding: 8px; box-shadow: 0 10px 40px #0000004d; }
@@ -179,10 +189,11 @@ button.onbrand { background: #fff; color: #b5462b; border-color: #fff; }
 @media (min-width: 801px) { .auth .side .brand img { display: none; } }
 
 /* ---- gece / cam katmanı ---- */
-body { background: radial-gradient(1200px 600px at 85% -10%, #d4502f33, transparent 60%), radial-gradient(900px 500px at -10% 110%, #8f241633, transparent 60%), var(--bg); background-attachment: fixed; min-height: 100vh; }
+body { background: var(--bg); min-height: 100vh; }
+body::after { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: radial-gradient(1200px 600px at 85% -10%, #d4502f33, transparent 60%), radial-gradient(900px 500px at -10% 110%, #8f241633, transparent 60%); }
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: url(/logo-ghost.png) center 55% / min(110vmin, 900px) no-repeat; filter: blur(10px); opacity: .09; }
-#root { position: relative; isolation: isolate; }
+#root { position: relative; }
 .card, .tile { background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px #0000004d, inset 0 1px 0 #ffffff12;
   backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
 button.card:hover { box-shadow: 0 14px 36px #00000066, inset 0 1px 0 #ffffff1f; border-color: #d4502f66; }
@@ -236,3 +247,4 @@ th { color: var(--muted); }
 }
 @media (max-width: 600px) { .welcome h1 { font-size: 32px; } h1 { font-size: 30px; } }
 @media (prefers-reduced-transparency: reduce) { .card, .tile, .top { backdrop-filter: none; background: #1f1716; } }
+input:not([type=checkbox]):not([type=file]), select { height: 46px; }
