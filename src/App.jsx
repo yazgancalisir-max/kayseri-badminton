@@ -61,7 +61,7 @@ export function TopBar({ title, sub, tabs, tab, setTab, signOut }) {
   return (
     <header className="top">
       <div className="in">
-        <div className="brand"><img src="/icon.svg" alt="" /><span>{title}{sub && <small>{sub}</small>}</span></div>
+        <div className="brand"><img src="/logo.png" alt="" /><span>{title}{sub && <small>{sub}</small>}</span></div>
         <button onClick={signOut}>Çıkış</button>
       </div>
       {tabs && (

@@ -3,10 +3,10 @@
   color-scheme: light dark;
   --bg: light-dark(#faf6f2, #1a1311);
   --card: light-dark(#ffffff, #241b18);
-  --ink: light-dark(#2b1d17, #f3e9e3);
+  --ink: light-dark(#1f1513, #f3e9e3);
   --muted: light-dark(#7a6158, #b9a49b);
   --line: light-dark(#eee3dc, #3a2c27);
-  --brand: light-dark(#b4532a, #c8643a);
+  --brand: light-dark(#b5462b, #c8573a);
   --brand-soft: light-dark(#f8e6dc, #3b241b);
   --accent: #e9b384;
   --red: light-dark(#b3261e, #f28b82);
@@ -32,7 +32,7 @@ a { color: var(--brand); }
 .top .in { max-width: 1100px; margin: auto; padding: 14px 16px 10px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }
 .brand small { display: block; font-size: 13px; font-weight: 400; opacity: .8; }
-.brand img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 0 2px #ffffff55; }
+.brand img { width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #ffffff66, 0 2px 6px #0003; }
 .top button { background: #ffffff1f; color: #fff; border: 0; font-weight: 500; min-height: 38px; padding: 6px 14px; border-radius: 99px; }
 .tabs { display: flex; gap: 6px; overflow-x: auto; max-width: 1100px; margin: auto; padding: 4px 16px 14px; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
@@ -113,7 +113,7 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 img.avatar.photo { object-fit: cover; background: var(--line); }
 .hero img.avatar.photo { border: 3px solid #ffffffaa; }
 button.ghost { background: transparent; color: #fff; border: 1px solid #ffffff88; }
-button.onbrand { background: #fff; color: #b4532a; border-color: #fff; }
+button.onbrand { background: #fff; color: #b5462b; border-color: #fff; }
 .hero h1 { color: #fff; }
 @media (max-width: 600px) {
   .top .in { padding: 12px 12px 8px; }
@@ -174,3 +174,7 @@ button.onbrand { background: #fff; color: #b4532a; border-color: #fff; }
 [hidden] { display: none !important; }
 .ath .grow > span { display: block; }
 @media (max-width: 600px) { .hero { padding: 18px; } .hero h1 { font-size: 24px; } }
+.auth .side .brand img { width: 56px; height: 56px; }
+.auth .crest { width: min(220px, 40vw); aspect-ratio: 1; border-radius: 50%; background: #fff; padding: 8px; box-shadow: 0 10px 40px #0000004d; }
+@media (max-width: 800px) { .auth .crest { display: none; } }
+@media (min-width: 801px) { .auth .side .brand img { display: none; } }

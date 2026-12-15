@@ -38,7 +38,8 @@ export default function Login({ recovery, onDone }) {
   return (
     <div className="auth">
       <section className="side">
-        <div className="brand"><img src="/icon.svg" alt="" /> Kayseri Badminton Kulübü</div>
+        <div className="brand"><img src="/logo.png" alt="" /> Kayseri Badminton Kulübü</div>
+        <img className="crest" src="/logo.png" alt="Kayseri Badminton amblemi" />
         <div>
           <h1>Sporcu ve veli portalı</h1>
           <p>Antrenman takibi, gelişim ölçümleri ve antrenör geri bildirimleri tek yerde.</p>
