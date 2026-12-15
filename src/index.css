@@ -248,3 +248,4 @@ th { color: var(--muted); }
 @media (max-width: 600px) { .welcome h1 { font-size: 32px; } h1 { font-size: 30px; } }
 @media (prefers-reduced-transparency: reduce) { .card, .tile, .top { backdrop-filter: none; background: #1f1716; } }
 input:not([type=checkbox]):not([type=file]), select { height: 46px; }
+@media (max-width: 600px) { .hero > .avatar { width: 64px !important; height: 64px !important; font-size: 22px !important; } .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); } .quick button { flex-direction: column; justify-content: center; gap: 4px; padding: 10px 6px; font-size: 14px; text-align: center; } }
