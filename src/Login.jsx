@@ -38,7 +38,7 @@ export default function Login({ recovery, onDone }) {
   return (
     <div className="center">
       <form className="card login stack" onSubmit={submit}>
-        <div className="brand" style={{ color: 'var(--green)' }}><img src="/icon.svg" alt="" /> Kayseri Badminton</div>
+        <div className="brand" style={{ color: 'var(--brand)' }}><img src="/icon.svg" alt="" /> Kayseri Badminton</div>
         <h1>{titles[mode]}</h1>
         {mode === 'signup' && (
           <>

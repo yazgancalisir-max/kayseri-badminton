@@ -55,7 +55,7 @@ export default function AthleteView({ id, coach }) {
         {coach && (
           <div className="row">
             <PhotoUpload athlete={a} onDone={load} />
-            <button onClick={() => setEditing(!editing)} style={{ background: '#fff', color: 'var(--green)' }}>Bilgileri düzenle</button>
+            <button onClick={() => setEditing(!editing)} className="onbrand">Bilgileri düzenle</button>
           </div>
         )}
       </div>
@@ -66,7 +66,7 @@ export default function AthleteView({ id, coach }) {
         <h2>Devam durumu</h2>
         <div className="stats">
           <div className="stat"><div className="big">{rate === null ? '–' : `%${rate}`}</div><span className="small">Katılım</span></div>
-          <div className="stat"><div className="big">{count('geldi')}</div><span className="small">Geldi</span></div>
+          <div className="stat ok"><div className="big">{count('geldi')}</div><span className="small">Geldi</span></div>
           <div className="stat amber"><div className="big">{count('izinli')}</div><span className="small">İzinli</span></div>
           <div className="stat red"><div className="big">{count('gelmedi')}</div><span className="small">Gelmedi</span></div>
         </div>

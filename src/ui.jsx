@@ -50,7 +50,7 @@ export function Scores({ f }) {
 }
 
 export function StatusPill({ status }) {
-  const cls = status === 'geldi' ? '' : status === 'izinli' ? 'amber' : 'red'
+  const cls = status === 'geldi' ? 'ok' : status === 'izinli' ? 'amber' : 'red'
   const text = status === 'geldi' ? 'Geldi' : status === 'izinli' ? 'İzinli' : 'Gelmedi'
   return <span className={`pill ${cls}`}>{text}</span>
 }
@@ -84,9 +84,9 @@ export function LineChart({ points, unit }) {
       <line x1={pad.l} x2={w - pad.r} y1={h - pad.b} y2={h - pad.b} stroke="var(--line)" />
       <text x={pad.l - 6} y={Y(max) + 4} textAnchor="end" fontSize="12" fill="var(--muted)">{+max.toFixed(2)}</text>
       <text x={pad.l - 6} y={Y(min) + 4} textAnchor="end" fontSize="12" fill="var(--muted)">{+min.toFixed(2)}</text>
-      <path d={d} fill="none" stroke="var(--green)" strokeWidth="2.5" />
+      <path d={d} fill="none" stroke="var(--brand)" strokeWidth="2.5" />
       {points.map((p, i) => (
-        <circle key={i} cx={X(xs[i])} cy={Y(ys[i])} r="4" fill="var(--yellow)" stroke="var(--green)" strokeWidth="2">
+        <circle key={i} cx={X(xs[i])} cy={Y(ys[i])} r="4" fill="var(--accent)" stroke="var(--brand)" strokeWidth="2">
           <title>{`${fmtDate(p.x)}: ${p.y} ${unit}`}</title>
         </circle>
       ))}
