@@ -2,17 +2,20 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { fmtDate, useAsync } from '../ui'
 
-export default function Parents({ athletes, onChange }) {
+export default function Parents({ athletes, onChange, me }) {
   const [parents, setParents] = useState([])
+  const [coaches, setCoaches] = useState([])
   const [links, setLinks] = useState([])
   const { err, run } = useAsync()
 
   const load = useCallback(async () => {
     const [{ data: ps }, { data: ls }] = await Promise.all([
-      supabase.from('profiles').select('*').eq('role', 'parent').order('created_at', { ascending: false }),
+      supabase.from('profiles').select('*').order('created_at', { ascending: false }),
       supabase.from('athlete_parents').select('*'),
     ])
-    setParents(ps || []); setLinks(ls || [])
+    setParents((ps || []).filter((p) => p.role === 'parent'))
+    setCoaches((ps || []).filter((p) => p.role === 'coach'))
+    setLinks(ls || [])
   }, [])
 
   useEffect(() => { load() }, [load])
@@ -25,6 +28,14 @@ export default function Parents({ athletes, onChange }) {
     if (await run(() => supabase.from('athlete_parents').delete().match({ parent_id, athlete_id }))) { load(); onChange() }
   }
 
+  async function setRole(p, role) {
+    const q = role === 'coach'
+      ? `${p.full_name || p.email} antrenör yapılsın mı? Tüm sporcuları, özel notları ve velileri görebilecek.`
+      : `${p.full_name || p.email} antrenörlükten çıkarılsın mı? Veli hesabına dönecek.`
+    if (!window.confirm(q)) return
+    if (await run(() => supabase.from('profiles').update({ role }).eq('id', p.id))) { load(); onChange() }
+  }
+
   const childrenOf = (pid) => links.filter((l) => l.parent_id === pid).map((l) => athletes.find((a) => a.id === l.athlete_id)).filter(Boolean)
   const waiting = parents.filter((p) => childrenOf(p.id).length === 0)
   const linked = parents.filter((p) => childrenOf(p.id).length > 0)
@@ -35,6 +46,7 @@ export default function Parents({ athletes, onChange }) {
       <li className="stack">
         <div className="row between">
           <div><b>{p.full_name || '(isimsiz)'}</b><div className="muted small">{p.email}{p.phone ? ` · ${p.phone}` : ''} · kayıt {fmtDate(p.created_at)}</div></div>
+          <button className="link small" onClick={() => setRole(p, 'coach')}>Antrenör yap</button>
         </div>
         <div className="row">
           {kids.map((k) => (
@@ -58,6 +70,19 @@ export default function Parents({ athletes, onChange }) {
         Onu çocuğuyla eşleştirdiğin anda çocuğunun sayfasını görmeye başlar. Bir veli birden fazla çocukla, bir çocuk da birden fazla veliyle eşleşebilir.
       </div>
       {err && <p className="error">{err}</p>}
+      <div className="card">
+        <h2>Antrenörler <span className="muted">({coaches.length})</span></h2>
+        <p className="muted small">Yeni antrenör eklemek için önce portala "Hesabım yok, kaydol" ile kaydolmasını iste. Kaydolunca aşağıdaki bekleyenler listesine düşer, oradan "Antrenör yap" de.</p>
+        <ul className="list">
+          {coaches.map((c) => (
+            <li key={c.id} className="row between">
+              <div><b>{c.full_name || '(isimsiz)'}</b>{c.id === me && <span className="chip" style={{ marginInlineStart: 8 }}>Sen</span>}
+                <div className="muted small">{c.email}{c.phone ? ` · ${c.phone}` : ''}</div></div>
+              {c.id !== me && <button className="link danger small" onClick={() => setRole(c, 'parent')}>Antrenörlükten çıkar</button>}
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className="card">
         <h2>Eşleşme bekleyenler <span className="muted">({waiting.length})</span></h2>
         {waiting.length === 0 && <p className="muted">Bekleyen veli yok.</p>}

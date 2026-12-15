@@ -43,7 +43,7 @@ export default function CoachApp({ profile, signOut }) {
     ['yoklama', 'Yoklama'],
     ['bildirimler', 'Bildirimler', unseen],
     ['duyurular', 'Duyurular'],
-    ['veliler', 'Veliler', pending],
+    ['veliler', 'Kullanıcılar', pending],
     ['testler', 'Testler'],
   ]
 
@@ -60,7 +60,7 @@ export default function CoachApp({ profile, signOut }) {
         {tab === 'yoklama' && <Attendance athletes={athletes.filter((a) => a.active)} />}
         {tab === 'bildirimler' && <Reports athletes={athletes} onChange={loadCounts} />}
         {tab === 'duyurular' && <Announcements editable />}
-        {tab === 'veliler' && <Parents athletes={athletes} onChange={loadCounts} />}
+        {tab === 'veliler' && <Parents athletes={athletes} onChange={loadCounts} me={profile.id} />}
         {tab === 'testler' && <Tests />}
       </main>
     </>
