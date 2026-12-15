@@ -52,6 +52,9 @@ export default function AthleteView({ id, coach }) {
           <h1>{a.full_name}</h1>
           <div>{[a.category, a.birth_year && `${a.birth_year} doğumlu`, a.hand && `${a.hand} el`, a.school].filter(Boolean).join(' · ')}</div>
         </div>
+        {rate !== null && (
+          <div className="ring" style={{ '--p': rate }} title="Katılım oranı"><div style={{ textAlign: 'center' }}><b>%{rate}</b><span>katılım</span></div></div>
+        )}
         {coach && (
           <div className="row">
             <PhotoUpload athlete={a} onDone={load} />
@@ -135,7 +138,7 @@ export default function AthleteView({ id, coach }) {
                 <div className="row between">
                   <h3 style={{ margin: 0 }}>{t.name}</h3>
                   <span><b>{last.value} {t.unit}</b>{diff !== null && diff !== 0 && (
-                    <span className={`pill ${good ? '' : 'red'}`} style={{ marginInlineStart: 6 }}>{diff > 0 ? '+' : ''}{+diff.toFixed(2)}</span>
+                    <span className={`pill ${good ? 'ok' : 'red'}`} style={{ marginInlineStart: 6 }}>{diff > 0 ? '+' : ''}{+diff.toFixed(2)}</span>
                   )}</span>
                 </div>
                 <LineChart points={rows.map((m) => ({ x: m.measured_on, y: m.value }))} unit={t.unit} />

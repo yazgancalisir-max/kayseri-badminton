@@ -57,11 +57,11 @@ export default function App() {
     : <ParentApp profile={profile} signOut={signOut} />
 }
 
-export function TopBar({ title, tabs, tab, setTab, signOut }) {
+export function TopBar({ title, sub, tabs, tab, setTab, signOut }) {
   return (
     <header className="top">
       <div className="in">
-        <div className="brand"><img src="/icon.svg" alt="" /> {title}</div>
+        <div className="brand"><img src="/icon.svg" alt="" /><span>{title}{sub && <small>{sub}</small>}</span></div>
         <button onClick={signOut}>Çıkış</button>
       </div>
       {tabs && (

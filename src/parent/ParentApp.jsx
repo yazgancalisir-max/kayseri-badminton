@@ -22,7 +22,7 @@ export default function ParentApp({ profile, signOut }) {
   if (kids.length === 0) {
     return (
       <>
-        <TopBar title="Kayseri Badminton" signOut={signOut} />
+        <TopBar title="Kayseri Badminton" sub="Veli portalı" signOut={signOut} />
         <main>
           <div className="notice">
             Hoş geldiniz{profile.full_name ? `, ${profile.full_name}` : ''}. Hesabınız henüz çocuğunuzla eşleştirilmedi.
@@ -38,7 +38,7 @@ export default function ParentApp({ profile, signOut }) {
 
   return (
     <>
-      <TopBar title="Kayseri Badminton" tabs={tabs} tab={tab} setTab={setTab} signOut={signOut} />
+      <TopBar title="Kayseri Badminton" sub="Veli portalı" tabs={tabs} tab={tab} setTab={setTab} signOut={signOut} />
       <main>
         {kids.length > 1 && tab !== 'duyurular' && (
           <div className="row" style={{ marginBottom: 16 }}>

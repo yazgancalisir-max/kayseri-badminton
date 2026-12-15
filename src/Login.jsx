@@ -36,10 +36,22 @@ export default function Login({ recovery, onDone }) {
   const titles = { login: 'Giriş yap', signup: 'Veli kaydı', reset: 'Şifremi unuttum', newpass: 'Yeni şifre belirle' }
 
   return (
-    <div className="center">
+    <div className="auth">
+      <section className="side">
+        <div className="brand"><img src="/icon.svg" alt="" /> Kayseri Badminton Kulübü</div>
+        <div>
+          <h1>Sporcu ve veli portalı</h1>
+          <p>Antrenman takibi, gelişim ölçümleri ve antrenör geri bildirimleri tek yerde.</p>
+        </div>
+        <ul className="feats">
+          <li>Çocuğunuzun gelişimini grafiklerle izleyin</li>
+          <li>Antrenmana gelemeyeceğini tek dokunuşla bildirin</li>
+          <li>Antrenörden gelen geri bildirimleri okuyun</li>
+        </ul>
+      </section>
+      <div className="form">
       <form className="card login stack" onSubmit={submit}>
-        <div className="brand" style={{ color: 'var(--brand)' }}><img src="/icon.svg" alt="" /> Kayseri Badminton</div>
-        <h1>{titles[mode]}</h1>
+        <h2>{titles[mode]}</h2>
         {mode === 'signup' && (
           <>
             <p className="muted small">Kaydolduktan sonra antrenör hesabınızı çocuğunuzla eşleştirecek. Eşleşme yapılana kadar sadece duyuruları görürsünüz.</p>
@@ -67,6 +79,7 @@ export default function Login({ recovery, onDone }) {
           <button type="button" className="link small" onClick={() => go('login')}>Girişe dön</button>
         )}
       </form>
+      </div>
     </div>
   )
 }

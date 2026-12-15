@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { TopBar } from '../App'
-import { fmtShort, today, useAsync } from '../ui'
+import { fmtShort, iso, today, useAsync } from '../ui'
 import { Avatar, usePhotoUrls } from '../photos'
 import AthleteDetail from './AthleteDetail'
 import Attendance from './Attendance'
@@ -9,9 +9,11 @@ import Reports from './Reports'
 import Announcements from '../Announcements'
 import Parents from './Parents'
 import Tests from './Tests'
+import Overview from './Overview'
 
-export default function CoachApp({ signOut }) {
-  const [tab, setTab] = useState('sporcular')
+export default function CoachApp({ profile, signOut }) {
+  const [tab, setTab] = useState('ozet')
+  const [startAdding, setStartAdding] = useState(false)
   const [athletes, setAthletes] = useState([])
   const [openId, setOpenId] = useState(null)
   const [unseen, setUnseen] = useState(0)
@@ -36,6 +38,7 @@ export default function CoachApp({ signOut }) {
   useEffect(() => { loadAthletes(); loadCounts() }, [loadAthletes, loadCounts])
 
   const tabs = [
+    ['ozet', 'Özet'],
     ['sporcular', 'Sporcular'],
     ['yoklama', 'Yoklama'],
     ['bildirimler', 'Bildirimler', unseen],
@@ -44,15 +47,16 @@ export default function CoachApp({ signOut }) {
     ['testler', 'Testler'],
   ]
 
-  function go(t) { setTab(t); setOpenId(null); loadCounts() }
+  function go(t, extra) { setTab(t); setOpenId(null); setStartAdding(extra === 'yeni'); loadCounts(); window.scrollTo(0, 0) }
 
   return (
     <>
-      <TopBar title="Antrenör paneli" tabs={tabs} tab={tab} setTab={go} signOut={signOut} />
+      <TopBar title="Kayseri Badminton" sub="Antrenör paneli" tabs={tabs} tab={tab} setTab={go} signOut={signOut} />
       <main>
+        {tab === 'ozet' && <Overview profile={profile} athletes={athletes} unseen={unseen} pending={pending} go={go} />}
         {tab === 'sporcular' && (openId
           ? <AthleteDetail id={openId} back={() => { setOpenId(null); loadAthletes() }} />
-          : <AthleteList athletes={athletes} open={setOpenId} reload={loadAthletes} />)}
+          : <AthleteList athletes={athletes} open={setOpenId} reload={loadAthletes} startAdding={startAdding} />)}
         {tab === 'yoklama' && <Attendance athletes={athletes.filter((a) => a.active)} />}
         {tab === 'bildirimler' && <Reports athletes={athletes} onChange={loadCounts} />}
         {tab === 'duyurular' && <Announcements editable />}
@@ -63,16 +67,28 @@ export default function CoachApp({ signOut }) {
   )
 }
 
-function AthleteList({ athletes, open, reload }) {
+function AthleteList({ athletes, open, reload, startAdding }) {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')
   const [showPassive, setShowPassive] = useState(false)
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState(startAdding)
   const [todayReports, setTodayReports] = useState([])
+  const [rates, setRates] = useState({})
 
   useEffect(() => {
     supabase.from('absence_reports').select('athlete_id, day, reason').gte('day', today()).order('day')
       .then(({ data }) => setTodayReports(data || []))
+    // Son 90 günün katılım oranları
+    const d = new Date(); d.setDate(d.getDate() - 90)
+    supabase.from('attendance').select('athlete_id, status').gte('day', iso(d)).then(({ data }) => {
+      const m = {}
+      for (const x of data || []) {
+        m[x.athlete_id] ||= { g: 0, t: 0 }
+        m[x.athlete_id].t++
+        if (x.status === 'geldi') m[x.athlete_id].g++
+      }
+      setRates(m)
+    })
   }, [])
 
   const cats = [...new Set(athletes.map((a) => a.category).filter(Boolean))].sort()
@@ -115,13 +131,18 @@ function AthleteList({ athletes, open, reload }) {
         <div className="grid">
           {list.map((a) => (
             <button key={a.id} className="card ath" onClick={() => open(a.id)} style={{ marginBottom: 0 }}>
-              <Avatar name={a.full_name} url={photos[a.id]} />
-              <span>
-                <b>{a.full_name}</b><br />
-                <span className="muted small">
-                  {[a.category, a.birth_year, a.hand && `${a.hand} el`].filter(Boolean).join(' · ')}
-                  {!a.active && ' · pasif'}
+              <Avatar name={a.full_name} url={photos[a.id]} size={52} />
+              <span className="grow">
+                <span className="row between" style={{ gap: 6 }}>
+                  <b>{a.full_name}</b>
+                  {a.category && <span className="chip">{a.category}</span>}
                 </span>
+                <span className="muted small">
+                  {[a.birth_year, a.hand && `${a.hand} el`].filter(Boolean).join(' · ')}
+                  {!a.active && ' · pasif'}
+                  {rates[a.id] && ` · katılım %${Math.round((rates[a.id].g / rates[a.id].t) * 100)}`}
+                </span>
+                {rates[a.id] && <span className="meter"><i style={{ width: `${(rates[a.id].g / rates[a.id].t) * 100}%` }} /></span>}
               </span>
             </button>
           ))}
