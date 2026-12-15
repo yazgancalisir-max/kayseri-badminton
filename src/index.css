@@ -1,28 +1,27 @@
-/* Kiremit paleti, sade görünüm */
+/* Gece / cam stili: koyu zemin, arkada bulanık şahin amblemi, buzlu cam kartlar, kiremit-kırmızı vurgu */
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#faf6f2, #1a1311);
-  --card: light-dark(#ffffff, #241b18);
-  --ink: light-dark(#1f1513, #f3e9e3);
-  --muted: light-dark(#7a6158, #b9a49b);
-  --line: light-dark(#eee3dc, #3a2c27);
-  --brand: light-dark(#b5462b, #c8573a);
-  --brand-soft: light-dark(#f8e6dc, #3b241b);
-  --accent: #e9b384;
-  --red: light-dark(#b3261e, #f28b82);
-  --red-soft: light-dark(#fbe4e2, #3d1e1c);
-  --ok: light-dark(#4d7a46, #5f9a56);
-  --ok-soft: light-dark(#e6f0e2, #1f2e1c);
-  --amber-soft: light-dark(#fcefd9, #3a2d17);
+  color-scheme: dark;
+  --bg: #120d0d;
+  --card: rgba(255, 255, 255, .055);
+  --ink: #f6efea;
+  --muted: #b9a8a1;
+  --line: rgba(255, 255, 255, .1);
+  --brand: #d4502f;
+  --brand-2: #8f2416;
+  --brand-soft: rgba(212, 80, 47, .16);
+  --accent: #f0b787;
+  --red: #ff7d6e;
+  --red-soft: rgba(255, 90, 75, .14);
+  --ok: #6fbf6a;
+  --ok-soft: rgba(111, 191, 106, .14);
+  --amber-soft: rgba(240, 183, 135, .14);
 }
-:root[data-theme=light] { color-scheme: light; }
-:root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; overflow-x: clip; }
-h1, h2, h3 { font-weight: 600; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.01em; }
-h1 { font-size: 30px; }
-h2 { font-size: 21px; }
-h3 { font-size: 17px; }
+h1, h2, h3 { font-family: 'Saira Condensed', Inter, sans-serif; font-weight: 700; line-height: 1.05; margin: 0 0 12px; letter-spacing: .01em; }
+h1 { font-size: 38px; }
+h2 { font-size: 25px; }
+h3 { font-size: 19px; }
 a { color: var(--brand); }
 .muted { color: var(--muted); }
 .small { font-size: 14px; }
@@ -178,3 +177,62 @@ button.onbrand { background: #fff; color: #b5462b; border-color: #fff; }
 .auth .crest { width: min(220px, 40vw); aspect-ratio: 1; border-radius: 50%; background: #fff; padding: 8px; box-shadow: 0 10px 40px #0000004d; }
 @media (max-width: 800px) { .auth .crest { display: none; } }
 @media (min-width: 801px) { .auth .side .brand img { display: none; } }
+
+/* ---- gece / cam katmanı ---- */
+body { background: radial-gradient(1200px 600px at 85% -10%, #d4502f33, transparent 60%), radial-gradient(900px 500px at -10% 110%, #8f241633, transparent 60%), var(--bg); background-attachment: fixed; min-height: 100vh; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url(/logo-ghost.png) center 55% / min(110vmin, 900px) no-repeat; filter: blur(10px); opacity: .09; }
+#root { position: relative; isolation: isolate; }
+.card, .tile { background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px #0000004d, inset 0 1px 0 #ffffff12;
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+button.card:hover { box-shadow: 0 14px 36px #00000066, inset 0 1px 0 #ffffff1f; border-color: #d4502f66; }
+.top { background: rgba(18, 13, 13, .6); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.top button { background: rgba(255, 255, 255, .08); }
+.tabs button { color: var(--muted); }
+.tabs button:hover { background: rgba(255, 255, 255, .06); color: var(--ink); }
+.tabs button.on { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; box-shadow: 0 4px 18px #d4502f55; }
+.tabs button.on .badge { background: #fff; color: var(--brand); }
+.badge { background: var(--brand); color: #fff; }
+.brand img { box-shadow: 0 0 0 2px #ffffff22, 0 0 24px #d4502f55; }
+button { background: rgba(255, 255, 255, .06); border-color: var(--line); color: var(--ink); }
+button.primary { background: linear-gradient(135deg, var(--brand), var(--brand-2)); border: 0; box-shadow: 0 6px 20px #d4502f40; }
+button.link { background: none; color: var(--accent); }
+input, select, textarea { background: rgba(0, 0, 0, .25); border-color: var(--line); }
+select option { background: #1d1515; }
+a { color: var(--accent); }
+.hero { background: linear-gradient(135deg, #d4502fe6, #8f2416e6), url(/logo-ghost.png) right -40px center / 260px no-repeat; box-shadow: 0 16px 40px #8f241655; }
+.hero .avatar { background: #ffffff26; }
+.tile .big { color: var(--ink); }
+.tile .ico { background: var(--brand-soft); color: var(--accent); }
+.tile.hot { background: linear-gradient(135deg, #d4502fd9, #8f2416d9); border-color: #ffffff1f; }
+.quick button { background: var(--brand-soft); color: var(--accent); border: 1px solid #d4502f40; }
+.chip { background: var(--brand-soft); color: var(--accent); }
+.pill { background: var(--brand-soft); color: var(--accent); }
+.pill.amber { color: var(--accent); }
+.avatar { background: var(--brand-soft); color: var(--accent); }
+.notice { background: var(--amber-soft); border: 1px solid #f0b78733; }
+.seg { border-color: var(--line); }
+.seg button { background: transparent; }
+.seg button.on.izinli { color: #241612; }
+.big { font-family: 'Saira Condensed', Inter, sans-serif; font-weight: 700; font-size: 42px; }
+.welcome h1 { font-size: 42px; }
+.welcome { position: relative; }
+.bar .fill { background: linear-gradient(90deg, var(--brand), var(--accent)); }
+.bar .track { background: rgba(255, 255, 255, .08); }
+.ring { background: radial-gradient(closest-side, #a8341d 78%, transparent 80% 100%), conic-gradient(#fff calc(var(--p) * 1%), #ffffff33 0); }
+button.onbrand { background: #fff; color: var(--brand-2); border: 0; }
+button.ghost { background: transparent; }
+th { color: var(--muted); }
+
+/* giriş: tam ekran, ortada amblem ve cam kart */
+.auth { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.auth .side { background: none; justify-content: center; }
+.auth .side h1 { font-size: 64px; max-width: 10ch; text-transform: uppercase; }
+.auth .crest { background: #fff; box-shadow: 0 0 0 6px #ffffff14, 0 0 80px #d4502f66; }
+.auth .feats li::before { background: var(--brand); box-shadow: 0 0 10px var(--brand); }
+@media (max-width: 800px) {
+  .auth .side { padding: 28px 20px 8px; }
+  .auth .side h1 { font-size: 40px; }
+}
+@media (max-width: 600px) { .welcome h1 { font-size: 32px; } h1 { font-size: 30px; } }
+@media (prefers-reduced-transparency: reduce) { .card, .tile, .top { backdrop-filter: none; background: #1f1716; } }

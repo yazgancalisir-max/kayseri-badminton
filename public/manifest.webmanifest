@@ -3,8 +3,8 @@
   "short_name": "KBK Portal",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf6f2",
-  "theme_color": "#b5462b",
+  "background_color": "#120d0d",
+  "theme_color": "#120d0d",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
