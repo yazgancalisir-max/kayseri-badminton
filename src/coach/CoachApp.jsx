@@ -10,6 +10,7 @@ import Announcements from '../Announcements'
 import Parents from './Parents'
 import Tests from './Tests'
 import Overview from './Overview'
+import Calendar from '../Calendar'
 
 export default function CoachApp({ profile, signOut }) {
   const [tab, setTab] = useState('ozet')
@@ -42,6 +43,7 @@ export default function CoachApp({ profile, signOut }) {
     ['sporcular', 'Sporcular'],
     ['yoklama', 'Yoklama'],
     ['bildirimler', 'Bildirimler', unseen],
+    ['takvim', 'Takvim'],
     ['duyurular', 'Duyurular'],
     ['veliler', 'Kullanıcılar', pending],
     ['testler', 'Testler'],
@@ -59,6 +61,7 @@ export default function CoachApp({ profile, signOut }) {
           : <AthleteList athletes={athletes} open={setOpenId} reload={loadAthletes} startAdding={startAdding} />)}
         {tab === 'yoklama' && <Attendance athletes={athletes.filter((a) => a.active)} />}
         {tab === 'bildirimler' && <Reports athletes={athletes} onChange={loadCounts} />}
+        {tab === 'takvim' && <Calendar editable />}
         {tab === 'duyurular' && <Announcements editable />}
         {tab === 'veliler' && <Parents athletes={athletes} onChange={loadCounts} me={profile.id} />}
         {tab === 'testler' && <Tests />}

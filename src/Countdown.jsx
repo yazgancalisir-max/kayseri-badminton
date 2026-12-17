@@ -1,16 +1,6 @@
 import { useEffect, useState } from 'react'
 
-// Yaklaşan müsabakalar. Yeni etkinlik eklemek için bu listeye satır eklemek yeterli.
-// Saatler Türkiye saatiyle (+03:00).
-export const EVENTS = [
-  {
-    id: 'gelisim-ligi-terfi-2027',
-    title: 'Gelişim Ligine Terfi Müsabakaları',
-    start: '2027-01-27T09:00:00+03:00',
-    end: '2027-01-30T20:00:00+03:00',
-    prepFrom: '2026-12-17T00:00:00+03:00', // hazırlık çubuğunun başladığı gün
-  },
-]
+import { icsHref, toCountdown, useEvents } from './events'
 
 const DAY = 86400000
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
@@ -49,19 +39,6 @@ function phrase(days) {
   return 'Yarın büyük gün. Raketler hazır mı?'
 }
 
-function icsHref(ev) {
-  const f = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')
-  const s = tr(ev.start), e = new Date(tr(ev.end).getTime() + DAY)
-  const d = (x) => `${x.getUTCFullYear()}${String(x.getUTCMonth() + 1).padStart(2, '0')}${String(x.getUTCDate()).padStart(2, '0')}`
-  const body = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kayseri Badminton//Portal//TR', 'BEGIN:VEVENT',
-    `UID:${ev.id}@kayseri-badminton`, `DTSTAMP:${f(new Date().toISOString())}`,
-    `DTSTART;VALUE=DATE:${d(s)}`, `DTEND;VALUE=DATE:${d(e)}`, `SUMMARY:${ev.title}`,
-    'END:VEVENT', 'END:VCALENDAR',
-  ].join('\r\n')
-  return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(body)
-}
-
 function Shuttle() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -74,9 +51,11 @@ function Shuttle() {
 export default function Countdown({ now: fixedNow }) {
   const live = useNow()
   const now = fixedNow ?? live
-  // Bittikten 2 gün sonra kart kendiliğinden kaybolur
-  const ev = EVENTS.find((e) => now < new Date(e.end).getTime() + 2 * DAY)
-  if (!ev) return null
+  const { rows } = useEvents()
+  // En yakın müsabaka; bittikten 2 gün sonra kart sıradakine geçer
+  const raw = (rows || []).filter((e) => e.start_day).sort((a, b) => a.start_day.localeCompare(b.start_day)).find((e) => e.kind === 'Müsabaka' && now < new Date(toCountdown(e).end).getTime() + 2 * DAY)
+  if (!raw) return null
+  const ev = toCountdown(raw)
 
   const start = new Date(ev.start).getTime()
   const end = new Date(ev.end).getTime()
@@ -95,7 +74,8 @@ export default function Countdown({ now: fixedNow }) {
     [Math.floor(left / 60000) % 60, 'dakika'],
     [Math.floor(left / 1000) % 60, 'saniye'],
   ]
-  const prepFrom = new Date(ev.prepFrom || ev.start).getTime()
+  // Hazırlık çubuğu: etkinlik eklendiği günden (en az 2 hafta önceden) başlar
+  const prepFrom = Math.min(new Date(ev.prepFrom || now).getTime(), start - 14 * DAY)
   const pct = state === 'before' ? Math.min(100, Math.max(0, ((now - prepFrom) / (start - prepFrom)) * 100)) : 100
   const dayNo = days.findIndex((d) => d.getTime() === todayKey) + 1
 
@@ -104,7 +84,7 @@ export default function Countdown({ now: fixedNow }) {
       <div className="cd-head">
         <span className="cd-tag">{state === 'live' ? 'Şu an sürüyor' : state === 'done' ? 'Tamamlandı' : 'Yaklaşan müsabaka'}</span>
         <h2>{ev.title}</h2>
-        <p className="muted small">{rangeLabel(ev)}</p>
+        <p className="muted small">{rangeLabel(ev)}{ev.place ? ` · ${ev.place}` : ''}</p>
       </div>
 
       {state === 'before' && (
@@ -143,7 +123,7 @@ export default function Countdown({ now: fixedNow }) {
       </div>
 
       {state === 'before' && (
-        <a className="link small cd-ics" href={icsHref(ev)} download="terfi-musabakalari.ics">Takvime ekle</a>
+        <a className="link small cd-ics" href={icsHref(raw)} download="musabaka.ics">Takvime ekle</a>
       )}
     </section>
   )
