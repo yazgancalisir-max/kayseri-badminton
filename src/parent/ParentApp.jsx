@@ -3,6 +3,7 @@ import { supabase } from '../supabase'
 import { TopBar } from '../App'
 import AthleteView from '../AthleteView'
 import Announcements from '../Announcements'
+import Countdown from '../Countdown'
 import { REASONS, fmtDate, today, useAsync } from '../ui'
 
 export default function ParentApp({ profile, signOut }) {
@@ -28,6 +29,7 @@ export default function ParentApp({ profile, signOut }) {
             Hoş geldiniz{profile.full_name ? `, ${profile.full_name}` : ''}. Hesabınız henüz çocuğunuzla eşleştirilmedi.
             Antrenör eşleştirmeyi yaptığında çocuğunuzun sayfası burada görünecek.
           </div>
+          <Countdown />
           <Announcements />
         </main>
       </>
@@ -49,6 +51,7 @@ export default function ParentApp({ profile, signOut }) {
         )}
         {tab === 'cocugum' && kidId && (
           <>
+            <Countdown />
             <Announcements limit={1} />
             <AthleteView key={kidId} id={kidId} />
           </>

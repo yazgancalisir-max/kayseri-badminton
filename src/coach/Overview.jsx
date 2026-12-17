@@ -3,6 +3,7 @@ import { supabase } from '../supabase'
 import { fmtDate, fmtShort, today } from '../ui'
 import { Avatar, usePhotoUrls } from '../photos'
 import Icon from '../icons'
+import Countdown from '../Countdown'
 
 function greeting() {
   const h = new Date().getHours()
@@ -62,6 +63,8 @@ export default function Overview({ profile, athletes, unseen, pending, go }) {
           <span className="big">{pending}</span><span className="small">Eşleşme bekleyen veli</span>
         </button>
       </div>
+
+      <Countdown />
 
       <div className="dash">
         <div className="card tall">
