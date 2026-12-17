@@ -9,14 +9,7 @@ export default function Announcements({ editable, limit, seenAt }) {
   const [rows, setRows] = useState([])
   const [f, setF] = useState({ title: '', body: '' })
   const { busy, err, run } = useAsync()
-  const [coaches, setCoaches] = useState([])
-  const photos = usePhotoUrls(coaches, PROFILE_BUCKET)
-
-  // Yazan antrenörün adı ve fotoğrafı (006_duyuru_yazari.sql çalıştırılmadıysa sessizce boş kalır)
-  useEffect(() => {
-    supabase.rpc('coach_cards').then(({ data }) => setCoaches(data || []))
-  }, [])
-  const authorOf = (r) => coaches.find((c) => c.id === r.author_id)
+  const authorOf = useAuthors()
 
   const load = useCallback(async () => {
     let q = supabase.from('announcements').select('*').order('created_at', { ascending: false })
@@ -59,16 +52,34 @@ export default function Announcements({ editable, limit, seenAt }) {
                 </span>
               </div>
               {r.body && <p style={{ margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{r.body}</p>}
-              {authorOf(r) && (
-                <div className="author">
-                  <Avatar name={authorOf(r).full_name} url={photos[r.author_id]} size={28} />
-                  <span>{authorOf(r).full_name || 'Antrenör'}</span>
-                </div>
-              )}
+              <Author a={authorOf(r.author_id)} />
             </li>
           ))}
         </ul>
       </div>
     </>
+  )
+}
+
+// Duyuruyu yazan antrenörlerin adı ve fotoğrafı (006_duyuru_yazari.sql çalıştırılmadıysa sessizce boş kalır)
+export function useAuthors() {
+  const [coaches, setCoaches] = useState([])
+  const photos = usePhotoUrls(coaches, PROFILE_BUCKET)
+  useEffect(() => {
+    supabase.rpc('coach_cards').then(({ data }) => setCoaches(data || []))
+  }, [])
+  return (id) => {
+    const c = coaches.find((x) => x.id === id)
+    return c && { name: c.full_name || 'Antrenör', url: photos[id] }
+  }
+}
+
+export function Author({ a }) {
+  if (!a) return null
+  return (
+    <div className="author">
+      <Avatar name={a.name} url={a.url} size={28} />
+      <span>{a.name}</span>
+    </div>
   )
 }

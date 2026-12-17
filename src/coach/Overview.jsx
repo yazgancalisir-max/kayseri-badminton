@@ -4,6 +4,7 @@ import { fmtDate, fmtShort, today } from '../ui'
 import { Avatar, PROFILE_BUCKET, usePhotoUrls } from '../photos'
 import Icon from '../icons'
 import Countdown from '../Countdown'
+import { Author, useAuthors } from '../Announcements'
 
 function greeting() {
   const h = new Date().getHours()
@@ -18,6 +19,7 @@ export default function Overview({ profile, athletes, unseen, pending, go }) {
   const [ann, setAnn] = useState(null)
   const photos = usePhotoUrls(athletes)
   const myPhoto = usePhotoUrls([profile], PROFILE_BUCKET)[profile.id]
+  const authorOf = useAuthors()
 
   useEffect(() => {
     Promise.all([
@@ -106,6 +108,7 @@ export default function Overview({ profile, athletes, unseen, pending, go }) {
               <>
                 <b>{ann.title}</b> <span className="muted small">· {fmtDate(ann.created_at)}</span>
                 {ann.body && <p style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{ann.body}</p>}
+                <Author a={authorOf(ann.author_id)} />
               </>
             ) : <p className="muted" style={{ margin: 0 }}>Henüz duyuru yok.</p>}
           </div>
