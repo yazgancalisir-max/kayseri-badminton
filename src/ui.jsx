@@ -115,3 +115,15 @@ export function useAsync() {
   }
   return { busy, err, run, setErr }
 }
+
+// Antrenman grupları. Sadece antrenör ekranlarında görünür.
+export const SQUADS = [
+  ['pastirma', 'Pastırma', 'Ana takım · hedef grup'],
+  ['manti', 'Mantı', 'İkinci grup'],
+]
+export const squadName = (k) => SQUADS.find((s) => s[0] === k)?.[1] || ''
+
+export function SquadChip({ squad }) {
+  if (!squad) return null
+  return <span className={`chip squad ${squad}`}>{squadName(squad)}</span>
+}

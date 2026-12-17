@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
-import { fmtDate, today, useAsync } from '../ui'
+import { fmtDate, today, useAsync, SQUADS, SquadChip } from '../ui'
 import { Avatar, usePhotoUrls } from '../photos'
 
 const STATES = [['geldi', 'Geldi'], ['gelmedi', 'Gelmedi'], ['izinli', 'İzinli']]
@@ -8,6 +8,7 @@ const STATES = [['geldi', 'Geldi'], ['gelmedi', 'Gelmedi'], ['izinli', 'İzinli'
 export default function Attendance({ athletes }) {
   const [day, setDay] = useState(today())
   const [cat, setCat] = useState('')
+  const [squad, setSquad] = useState('')
   const [marks, setMarks] = useState({})
   const [saved, setSaved] = useState({})
   const [reports, setReports] = useState({})
@@ -34,7 +35,7 @@ export default function Attendance({ athletes }) {
   }, [day])
 
   const cats = [...new Set(athletes.map((a) => a.category).filter(Boolean))].sort()
-  const list = athletes.filter((a) => !cat || a.category === cat)
+  const list = athletes.filter((a) => (!cat || a.category === cat) && (!squad || a.squad === squad))
   const dirty = Object.keys(marks).some((k) => marks[k] !== saved[k])
 
   function allPresent() {
@@ -63,6 +64,10 @@ export default function Attendance({ athletes }) {
           <option value="">Tüm kategoriler</option>
           {cats.map((c) => <option key={c}>{c}</option>)}
         </select>
+        <select value={squad} onChange={(e) => setSquad(e.target.value)} style={{ flex: '0 1 160px', marginTop: 0 }} aria-label="Grup">
+          <option value="">Tüm gruplar</option>
+          {SQUADS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+        </select>
         <button onClick={allPresent}>Kalanları "geldi" yap</button>
       </div>
       <div className="card">
@@ -72,7 +77,7 @@ export default function Attendance({ athletes }) {
             <li key={a.id} className="row between">
               <span className="row" style={{ gap: 10 }}>
                 <Avatar name={a.full_name} url={photos[a.id]} />
-                <span><b>{a.full_name}</b>
+                <span><b>{a.full_name}</b> <SquadChip squad={a.squad} />
                   {reports[a.id] && <><br /><span className="pill amber">Veli bildirdi: {reports[a.id].reason}</span></>}
                 </span>
               </span>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
-import { LineChart, SCORE_LABELS, Scores, StatusPill, fmtDate, today, useAsync } from './ui'
+import { LineChart, SCORE_LABELS, Scores, StatusPill, fmtDate, today, useAsync, squadName } from './ui'
 import { AthleteForm } from './coach/CoachApp'
 import { Avatar, PhotoUpload, usePhotoUrls } from './photos'
 
@@ -50,7 +50,7 @@ export default function AthleteView({ id, coach }) {
         <Avatar name={a.full_name} url={photos[a.id]} size={88} />
         <div style={{ flex: 1 }}>
           <h1>{a.full_name}</h1>
-          <div>{[a.category, a.birth_year && `${a.birth_year} doğumlu`, a.hand && `${a.hand} el`, a.school].filter(Boolean).join(' · ')}</div>
+          <div>{[coach && squadName(a.squad), a.category, a.birth_year && `${a.birth_year} doğumlu`, a.hand && `${a.hand} el`, a.school].filter(Boolean).join(' · ')}</div>
         </div>
         {rate !== null && (
           <div className="ring" style={{ '--p': rate }} title="Katılım oranı"><div style={{ textAlign: 'center' }}><b>%{rate}</b><span>katılım</span></div></div>
