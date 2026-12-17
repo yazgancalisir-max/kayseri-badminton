@@ -344,3 +344,6 @@ input:not([type=checkbox]):not([type=file]), select { height: 46px; }
   .tabs { gap: 0; padding-inline: 6px; }
   .tabs button { padding: 8px 7px; font-size: 13px; }
 }
+
+/* duyuruyu yazan antrenör */
+.author { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--muted); font-weight: 500; }

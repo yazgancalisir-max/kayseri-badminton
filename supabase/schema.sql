@@ -102,6 +102,7 @@ create table if not exists public.announcements (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   body text default '',
+  author_id uuid references public.profiles on delete set null default auth.uid(), -- yazan antrenör (006_duyuru_yazari.sql)
   created_at timestamptz not null default now()
 );
 
