@@ -22,6 +22,7 @@ create table if not exists public.athletes (
   health_notes text default '',
   active boolean not null default true,
   photo_path text,
+  squad text check (squad in ('pastirma', 'manti')), -- antrenman grubu (004_gruplar.sql)
   created_at timestamptz not null default now()
 );
 

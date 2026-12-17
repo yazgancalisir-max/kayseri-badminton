@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { TopBar } from '../App'
-import { fmtShort, iso, today, useAsync } from '../ui'
+import { fmtShort, iso, today, useAsync, SQUADS, SquadChip } from '../ui'
 import { Avatar, usePhotoUrls } from '../photos'
 import AthleteDetail from './AthleteDetail'
 import Attendance from './Attendance'
@@ -73,6 +73,8 @@ export default function CoachApp({ profile, signOut }) {
 function AthleteList({ athletes, open, reload, startAdding }) {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')
+  const [squad, setSquad] = useState('')
+  const [grouping, setGrouping] = useState(false)
   const [showPassive, setShowPassive] = useState(false)
   const [adding, setAdding] = useState(startAdding)
   const [todayReports, setTodayReports] = useState([])
@@ -98,9 +100,14 @@ function AthleteList({ athletes, open, reload, startAdding }) {
   const list = athletes.filter((a) =>
     (showPassive || a.active) &&
     (!cat || a.category === cat) &&
+    (!squad || (squad === 'yok' ? !a.squad : a.squad === squad)) &&
     a.full_name.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr')))
   const nameOf = (id) => athletes.find((a) => a.id === id)?.full_name || ''
   const photos = usePhotoUrls(athletes)
+  const active = athletes.filter((a) => a.active)
+  const squadCount = (k) => active.filter((a) => (k === 'yok' ? !a.squad : a.squad === k)).length
+
+  if (grouping) return <SquadEditor athletes={active} photos={photos} reload={reload} done={() => setGrouping(false)} />
 
   return (
     <>
@@ -114,7 +121,17 @@ function AthleteList({ athletes, open, reload, startAdding }) {
       )}
       <div className="row between" style={{ marginBottom: 12 }}>
         <h2 style={{ margin: 0 }}>Sporcular <span className="muted">({list.length})</span></h2>
-        <button className="primary" onClick={() => setAdding(true)}>+ Sporcu ekle</button>
+        <span className="row">
+          <button onClick={() => setGrouping(true)}>Grupları düzenle</button>
+          <button className="primary" onClick={() => setAdding(true)}>+ Sporcu ekle</button>
+        </span>
+      </div>
+      <div className="filters" role="group" aria-label="Grup">
+        {[['', 'Tümü', active.length], ...SQUADS.map(([k, label]) => [k, label, squadCount(k)]), ['yok', 'Grupsuz', squadCount('yok')]].map(([k, label, n]) => (
+          <button key={k} className={squad === k ? 'on' : ''} aria-pressed={squad === k} onClick={() => setSquad(k)}>
+            {label}<span className="n">{n}</span>
+          </button>
+        ))}
       </div>
       {adding && <AthleteForm onDone={() => { setAdding(false); reload() }} />}
       <div className="row" style={{ marginBottom: 16 }}>
@@ -138,7 +155,10 @@ function AthleteList({ athletes, open, reload, startAdding }) {
               <span className="grow">
                 <span className="row between" style={{ gap: 6 }}>
                   <b>{a.full_name}</b>
-                  {a.category && <span className="chip">{a.category}</span>}
+                  <span className="row" style={{ gap: 4 }}>
+                    <SquadChip squad={a.squad} />
+                    {a.category && <span className="chip">{a.category}</span>}
+                  </span>
                 </span>
                 <span className="muted small">
                   {[a.birth_year, a.hand && `${a.hand} el`].filter(Boolean).join(' · ')}
@@ -155,6 +175,64 @@ function AthleteList({ athletes, open, reload, startAdding }) {
   )
 }
 
+// Sporcuları Pastırma / Mantı gruplarına hızlıca dağıtma ekranı. Her tıklama hemen kaydedilir.
+function SquadEditor({ athletes, photos, reload, done }) {
+  const [local, setLocal] = useState(() => Object.fromEntries(athletes.map((a) => [a.id, a.squad || null])))
+  const [err, setErr] = useState('')
+
+  async function setSquad(id, squad) {
+    const prev = local[id]
+    setLocal((m) => ({ ...m, [id]: squad }))
+    setErr('')
+    const { error } = await supabase.from('athletes').update({ squad }).eq('id', id)
+    if (error) {
+      setLocal((m) => ({ ...m, [id]: prev }))
+      setErr(error.message.includes('squad') ? 'Gruplar için veritabanı güncellemesi henüz yapılmamış (004_gruplar.sql).' : error.message)
+    }
+  }
+
+  const count = (k) => athletes.filter((a) => local[a.id] === k).length
+  const options = [...SQUADS.map(([k, label]) => [k, label]), [null, 'Yok']]
+
+  return (
+    <>
+      <div className="row between" style={{ marginBottom: 12 }}>
+        <h2 style={{ margin: 0 }}>Antrenman grupları</h2>
+        <button className="primary" onClick={() => { reload(); done() }}>Bitti</button>
+      </div>
+      <div className="squad-cards">
+        {SQUADS.map(([k, label, desc]) => (
+          <div key={k} className="card">
+            <SquadChip squad={k} />
+            <div className="big">{count(k)}</div>
+            <div className="muted small">{desc}</div>
+          </div>
+        ))}
+      </div>
+      {err && <p className="error">{err}</p>}
+      <div className="card">
+        {athletes.length === 0 && <p className="muted">Aktif sporcu yok.</p>}
+        <ul className="list">
+          {athletes.map((a) => (
+            <li key={a.id} className="row between">
+              <span className="row" style={{ gap: 10 }}>
+                <Avatar name={a.full_name} url={photos[a.id]} />
+                <span><b>{a.full_name}</b>{a.category && <><br /><span className="muted small">{a.category}</span></>}</span>
+              </span>
+              <span className="seg" role="group" aria-label={a.full_name}>
+                {options.map(([k, label]) => (
+                  <button key={label} className={`${k || 'none'} ${local[a.id] === k ? 'on' : ''}`} aria-pressed={local[a.id] === k}
+                    onClick={() => setSquad(a.id, k)}>{label}</button>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  )
+}
+
 export function AthleteForm({ athlete, onDone }) {
   const [f, setF] = useState(athlete || { full_name: '', birth_year: '', category: '', hand: 'Sağ', school: '', health_notes: '', active: true })
   const { busy, err, run } = useAsync()
@@ -162,7 +240,7 @@ export function AthleteForm({ athlete, onDone }) {
 
   async function save(e) {
     e.preventDefault()
-    const row = { ...f, birth_year: f.birth_year ? Number(f.birth_year) : null }
+    const row = { ...f, birth_year: f.birth_year ? Number(f.birth_year) : null, squad: f.squad || null }
     delete row.created_at
     delete row.photo_path
     const r = await run(() => athlete
@@ -180,6 +258,12 @@ export function AthleteForm({ athlete, onDone }) {
         <label>Kategori<input list="cats" placeholder="U11, U13, U15…" value={f.category} onChange={set('category')} /></label>
         <label>Oynadığı el
           <select value={f.hand} onChange={set('hand')}><option>Sağ</option><option>Sol</option></select>
+        </label>
+        <label>Antrenman grubu
+          <select value={f.squad || ''} onChange={set('squad')}>
+            <option value="">Grupsuz</option>
+            {SQUADS.map(([k, label, desc]) => <option key={k} value={k}>{label} ({desc})</option>)}
+          </select>
         </label>
         <label>Okul<input value={f.school} onChange={set('school')} /></label>
       </div>
