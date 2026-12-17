@@ -4,6 +4,7 @@ import { TopBar } from '../App'
 import AthleteView from '../AthleteView'
 import Announcements from '../Announcements'
 import Countdown from '../Countdown'
+import Calendar from '../Calendar'
 import { REASONS, fmtDate, today, useAsync } from '../ui'
 
 export default function ParentApp({ profile, signOut }) {
@@ -36,13 +37,13 @@ export default function ParentApp({ profile, signOut }) {
     )
   }
 
-  const tabs = [['cocugum', kids.length > 1 ? 'Çocuklarım' : 'Çocuğum'], ['bildir', 'Gelemeyecek'], ['duyurular', 'Duyurular']]
+  const tabs = [['cocugum', kids.length > 1 ? 'Çocuklarım' : 'Çocuğum'], ['bildir', 'Gelemeyecek'], ['takvim', 'Takvim'], ['duyurular', 'Duyurular']]
 
   return (
     <>
       <TopBar title="Kayseri Badminton" sub="Veli portalı" tabs={tabs} tab={tab} setTab={setTab} signOut={signOut} />
       <main>
-        {kids.length > 1 && tab !== 'duyurular' && (
+        {kids.length > 1 && tab !== 'duyurular' && tab !== 'takvim' && (
           <div className="row" style={{ marginBottom: 16 }}>
             {kids.map((k) => (
               <button key={k.id} className={k.id === kidId ? 'primary' : ''} onClick={() => setKidId(k.id)}>{k.full_name}</button>
@@ -57,6 +58,7 @@ export default function ParentApp({ profile, signOut }) {
           </>
         )}
         {tab === 'bildir' && <ReportAbsence kids={kids} kidId={kidId} />}
+        {tab === 'takvim' && <Calendar />}
         {tab === 'duyurular' && <Announcements />}
       </main>
     </>

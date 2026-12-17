@@ -292,3 +292,25 @@ input:not([type=checkbox]):not([type=file]), select { height: 46px; }
   .cd-unit.main b { font-size: 38px; }
   .cd-unit span { font-size: 10px; }
 }
+
+/* Faaliyet takvimi */
+.k-mac { --k: var(--brand); }
+.k-kamp { --k: #5aa9e6; }
+.k-top { --k: var(--accent); }
+.k-sos { --k: #c77dff; }
+.k-tat { --k: var(--ok); }
+.k-dig { --k: var(--muted); }
+.kinds { display: flex; gap: 6px; flex-wrap: wrap; }
+.kinds button { min-height: 36px; padding: 4px 14px; border-radius: 99px; font-size: 14px; font-weight: 500; }
+.kinds button[class*="k-"]::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--k); margin-inline-end: 7px; vertical-align: middle; }
+.kinds button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cal-month h3 { color: var(--accent); margin: 18px 0 10px; text-transform: uppercase; letter-spacing: .06em; font-size: 16px; }
+.cal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cal-item { display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 14px 16px; border-inline-start: 4px solid var(--k, var(--brand)); }
+.cal-item.past { opacity: .5; }
+.cal-date { flex: none; width: 54px; text-align: center; display: grid; background: #0000003d; border-radius: 12px; padding: 6px 0; }
+.cal-date b { font-family: 'Saira Condensed', Inter, sans-serif; font-size: 28px; line-height: 1; }
+.cal-date span { font-size: 12px; color: var(--muted); text-transform: uppercase; }
+.cal-kind { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--k, var(--brand)); }
+.cal-title { display: block; font-size: 17px; margin: 2px 0; }
+.grow { flex: 1; }
