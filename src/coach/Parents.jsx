@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { fmtDate, useAsync } from '../ui'
+import { Avatar, PhotoUpload, PROFILE_BUCKET, usePhotoUrls } from '../photos'
 
 export default function Parents({ athletes, onChange, me }) {
   const [parents, setParents] = useState([])
   const [coaches, setCoaches] = useState([])
   const [links, setLinks] = useState([])
   const { err, run } = useAsync()
+  const coachPhotos = usePhotoUrls(coaches, PROFILE_BUCKET)
 
   const load = useCallback(async () => {
     const [{ data: ps }, { data: ls }] = await Promise.all([
@@ -76,9 +78,15 @@ export default function Parents({ athletes, onChange, me }) {
         <ul className="list">
           {coaches.map((c) => (
             <li key={c.id} className="row between">
+              <span className="row" style={{ gap: 10 }}>
+              <Avatar name={c.full_name || c.email} url={coachPhotos[c.id]} size={52} />
               <div><b>{c.full_name || '(isimsiz)'}</b>{c.id === me && <span className="chip" style={{ marginInlineStart: 8 }}>Sen</span>}
                 <div className="muted small">{c.email}{c.phone ? ` · ${c.phone}` : ''}</div></div>
-              {c.id !== me && <button className="link danger small" onClick={() => setRole(c, 'parent')}>Antrenörlükten çıkar</button>}
+              </span>
+              <span className="row" style={{ gap: 6 }}>
+                <PhotoUpload athlete={c} table="profiles" bucket={PROFILE_BUCKET} className="small" onDone={load} />
+                {c.id !== me && <button className="link danger small" onClick={() => setRole(c, 'parent')}>Antrenörlükten çıkar</button>}
+              </span>
             </li>
           ))}
         </ul>

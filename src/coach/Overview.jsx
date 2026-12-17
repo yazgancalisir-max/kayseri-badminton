@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { fmtDate, fmtShort, today } from '../ui'
-import { Avatar, usePhotoUrls } from '../photos'
+import { Avatar, PROFILE_BUCKET, usePhotoUrls } from '../photos'
 import Icon from '../icons'
 import Countdown from '../Countdown'
 
@@ -17,6 +17,7 @@ export default function Overview({ profile, athletes, unseen, pending, go }) {
   const [todayAtt, setTodayAtt] = useState([])
   const [ann, setAnn] = useState(null)
   const photos = usePhotoUrls(athletes)
+  const myPhoto = usePhotoUrls([profile], PROFILE_BUCKET)[profile.id]
 
   useEffect(() => {
     Promise.all([
@@ -39,9 +40,12 @@ export default function Overview({ profile, athletes, unseen, pending, go }) {
   return (
     <>
       <div className="welcome">
-        <div>
-          <p className="muted" style={{ margin: 0 }}>{fmtDate(today())}</p>
-          <h1>{greeting()}{first ? `, ${first} Hoca` : ''}</h1>
+        <div className="row" style={{ gap: 14, alignItems: 'center' }}>
+          {myPhoto && <Avatar name={profile.full_name} url={myPhoto} size={64} />}
+          <div>
+            <p className="muted" style={{ margin: 0 }}>{fmtDate(today())}</p>
+            <h1>{greeting()}{first ? `, ${first} Hoca` : ''}</h1>
+          </div>
         </div>
       </div>
 
