@@ -6,11 +6,24 @@ import Announcements from '../Announcements'
 import Countdown from '../Countdown'
 import Calendar from '../Calendar'
 import { REASONS, fmtDate, today, useAsync } from '../ui'
+import { getSeenAt, markSeen } from '../seen'
 
 export default function ParentApp({ profile, signOut }) {
   const [kids, setKids] = useState(null)
   const [kidId, setKidId] = useState(null)
   const [tab, setTab] = useState('cocugum')
+  // Bu ziyarette "Yeni" sayılacak duyuruların eşiği; sekme açılınca rozet sıfırlanır ama etiketler ziyaret boyunca kalır.
+  const [seenAt] = useState(() => getSeenAt(profile.id))
+  const [unread, setUnread] = useState(0)
+
+  useEffect(() => {
+    supabase.from('announcements').select('created_at').gt('created_at', seenAt).then(({ data }) => setUnread((data || []).length))
+  }, [seenAt])
+
+  const sawAll = kids?.length === 0 || tab === 'duyurular'
+  useEffect(() => {
+    if (sawAll) { markSeen(profile.id); setUnread(0) }
+  }, [sawAll, profile.id])
 
   useEffect(() => {
     supabase.from('athletes').select('id, full_name').order('full_name').then(({ data }) => {
@@ -31,13 +44,13 @@ export default function ParentApp({ profile, signOut }) {
             Antrenör eşleştirmeyi yaptığında çocuğunuzun sayfası burada görünecek.
           </div>
           <Countdown />
-          <Announcements />
+          <Announcements seenAt={seenAt} />
         </main>
       </>
     )
   }
 
-  const tabs = [['cocugum', kids.length > 1 ? 'Çocuklarım' : 'Çocuğum'], ['bildir', 'Gelemeyecek'], ['takvim', 'Takvim'], ['duyurular', 'Duyurular']]
+  const tabs = [['cocugum', kids.length > 1 ? 'Çocuklarım' : 'Çocuğum'], ['bildir', 'Gelemeyecek'], ['takvim', 'Takvim'], ['duyurular', 'Duyurular', unread]]
 
   return (
     <>
@@ -53,13 +66,13 @@ export default function ParentApp({ profile, signOut }) {
         {tab === 'cocugum' && kidId && (
           <>
             <Countdown />
-            <Announcements limit={1} />
+            <Announcements limit={1} seenAt={seenAt} />
             <AthleteView key={kidId} id={kidId} />
           </>
         )}
         {tab === 'bildir' && <ReportAbsence kids={kids} kidId={kidId} />}
         {tab === 'takvim' && <Calendar />}
-        {tab === 'duyurular' && <Announcements />}
+        {tab === 'duyurular' && <Announcements seenAt={seenAt} />}
       </main>
     </>
   )
