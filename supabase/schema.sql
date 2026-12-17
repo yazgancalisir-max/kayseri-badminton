@@ -9,6 +9,7 @@ create table if not exists public.profiles (
   full_name text not null default '',
   phone text default '',
   role text not null default 'parent' check (role in ('coach', 'parent')),
+  photo_path text, -- antrenör fotoğrafı (005_antrenor_fotograflari.sql)
   created_at timestamptz not null default now()
 );
 
