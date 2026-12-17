@@ -39,7 +39,8 @@ export default function Calendar({ editable }) {
   async function save(e) {
     e.preventDefault()
     const row = { ...form, end_day: form.end_day && form.end_day >= form.start_day ? form.end_day : form.start_day, start_time: form.start_time || null }
-    delete row.id; delete row.created_at
+    if (form.tbd) { row.start_day = null; row.end_day = null }
+    delete row.id; delete row.created_at; delete row.tbd
     const r = await run(() => form.id
       ? supabase.from('events').update(row).eq('id', form.id)
       : supabase.from('events').insert(row))
@@ -52,7 +53,9 @@ export default function Calendar({ editable }) {
 
   if (rows === null) return <p className="muted">Yükleniyor…</p>
 
-  const filtered = rows.filter((e) => !kind || e.kind === kind).sort((a, b) => (a.start_day + (a.start_time || '')).localeCompare(b.start_day + (b.start_time || '')))
+  const all = rows.filter((e) => !kind || e.kind === kind)
+  const tbd = all.filter((e) => !e.start_day)
+  const filtered = all.filter((e) => e.start_day).sort((a, b) => (a.start_day + (a.start_time || '')).localeCompare(b.start_day + (b.start_time || '')))
   const past = filtered.filter((e) => e.end_day < t)
   const list = [...(showPast ? past : []), ...filtered.filter((e) => e.end_day >= t)]
   const groups = []
@@ -80,11 +83,14 @@ export default function Calendar({ editable }) {
           <div className="fields">
             <label>Etkinlik adı<input required value={form.title} onChange={set('title')} placeholder="Örn: Kayseri İl Birinciliği" /></label>
             <label>Tür<select value={form.kind} onChange={set('kind')}>{KINDS.map((k) => <option key={k}>{k}</option>)}</select></label>
-            <label>Başlangıç<input type="date" required value={form.start_day} onChange={set('start_day')} /></label>
-            <label>Bitiş (birden fazla gün ise)<input type="date" min={form.start_day} value={form.end_day || ''} onChange={set('end_day')} /></label>
+            {!form.tbd && <label>Başlangıç<input type="date" required value={form.start_day || ''} onChange={set('start_day')} /></label>}
+            {!form.tbd && <label>Bitiş (birden fazla gün ise)<input type="date" min={form.start_day} value={form.end_day || ''} onChange={set('end_day')} /></label>}
             <label>Saat (isteğe bağlı)<input type="time" value={form.start_time?.slice(0, 5) || ''} onChange={set('start_time')} /></label>
             <label>Yer<input value={form.place || ''} onChange={set('place')} placeholder="Örn: Kadir Has Spor Salonu" /></label>
           </div>
+          <label className="row" style={{ gap: 8 }}>
+            <input type="checkbox" checked={!!form.tbd} onChange={(ev) => setForm({ ...form, tbd: ev.target.checked })} style={{ width: 20, minHeight: 20, margin: 0 }} /> Tarih henüz belli değil
+          </label>
           <label>Not<textarea value={form.note || ''} onChange={set('note')} placeholder="Velilerin bilmesi gerekenler: toplanma saati, malzeme…" /></label>
           {form.kind === 'Müsabaka' && <p className="small muted" style={{ margin: 0 }}>En yakın müsabaka ana sayfadaki geri sayımda otomatik görünür.</p>}
           {err && <p className="error">{err}</p>}
@@ -106,7 +112,7 @@ export default function Calendar({ editable }) {
         {past.length > 0 && <button className="link small" onClick={() => setShowPast(!showPast)}>{showPast ? 'Geçmişi gizle' : `Geçmiş etkinlikler (${past.length})`}</button>}
       </div>
 
-      {groups.length === 0 && <div className="card"><p className="muted" style={{ margin: 0 }}>{editable ? 'Henüz etkinlik yok. "Etkinlik ekle" ile başla.' : 'Yaklaşan etkinlik yok.'}</p></div>}
+      {groups.length === 0 && tbd.length === 0 && <div className="card"><p className="muted" style={{ margin: 0 }}>{editable ? 'Henüz etkinlik yok. "Etkinlik ekle" ile başla.' : 'Yaklaşan etkinlik yok.'}</p></div>}
 
       {groups.map((g) => (
         <section key={g.label} className="cal-month">
@@ -128,7 +134,7 @@ export default function Calendar({ editable }) {
                     {e.note && <p className="small" style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{e.note}</p>}
                     <div className="row small" style={{ marginTop: 6, gap: 14 }}>
                       {!isPast && <a className="link" href={icsHref(e)} download="etkinlik.ics">Takvime ekle</a>}
-                      {editable && !missing && <button className="link" onClick={() => { setForm(e); window.scrollTo(0, 0) }}>Düzenle</button>}
+                      {editable && !missing && <button className="link" onClick={() => { setForm({ ...e, tbd: !e.start_day }); window.scrollTo(0, 0) }}>Düzenle</button>}
                     </div>
                   </div>
                 </li>
@@ -137,6 +143,25 @@ export default function Calendar({ editable }) {
           </ul>
         </section>
       ))}
+      {tbd.length > 0 && (
+        <section className="cal-month">
+          <h3>Tarihi açıklanacak</h3>
+          <ul className="cal-list">
+            {tbd.map((e) => (
+              <li key={e.id} className={`cal-item card ${KIND_CLASS[e.kind] || ''}`}>
+                <div className="cal-date"><b>?</b><span>tarih</span></div>
+                <div className="grow">
+                  <span className="cal-kind">{e.kind}</span>
+                  <b className="cal-title">{e.title}</b>
+                  {e.place && <div className="muted small">{e.place}</div>}
+                  {e.note && <p className="small" style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{e.note}</p>}
+                  {editable && !missing && <button className="link small" style={{ marginTop: 6 }} onClick={() => { setForm({ ...e, tbd: true }); window.scrollTo(0, 0) }}>Düzenle</button>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   )
 }

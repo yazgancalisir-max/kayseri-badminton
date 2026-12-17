@@ -53,7 +53,7 @@ export default function Countdown({ now: fixedNow }) {
   const now = fixedNow ?? live
   const { rows } = useEvents()
   // En yakın müsabaka; bittikten 2 gün sonra kart sıradakine geçer
-  const raw = [...(rows || [])].sort((a, b) => a.start_day.localeCompare(b.start_day)).find((e) => e.kind === 'Müsabaka' && now < new Date(toCountdown(e).end).getTime() + 2 * DAY)
+  const raw = (rows || []).filter((e) => e.start_day).sort((a, b) => a.start_day.localeCompare(b.start_day)).find((e) => e.kind === 'Müsabaka' && now < new Date(toCountdown(e).end).getTime() + 2 * DAY)
   if (!raw) return null
   const ev = toCountdown(raw)
 
