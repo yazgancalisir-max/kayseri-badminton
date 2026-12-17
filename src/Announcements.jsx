@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { fmtDate, useAsync } from './ui'
+import { isNew } from './seen'
 
-export default function Announcements({ editable, limit }) {
+// seenAt verilirse (veli), o zamandan sonraki duyurular "Yeni" rozetiyle gösterilir.
+export default function Announcements({ editable, limit, seenAt }) {
   const [rows, setRows] = useState([])
   const [f, setF] = useState({ title: '', body: '' })
   const { busy, err, run } = useAsync()
@@ -40,9 +42,9 @@ export default function Announcements({ editable, limit }) {
         {rows.length === 0 && <p className="muted">Henüz duyuru yok.</p>}
         <ul className="list">
           {rows.map((r) => (
-            <li key={r.id}>
+            <li key={r.id} className={isNew(r, seenAt) ? 'unread' : undefined}>
               <div className="row between">
-                <b>{r.title}</b>
+                <b>{isNew(r, seenAt) && <span className="pill new">Yeni</span>}{r.title}</b>
                 <span className="muted small">{fmtDate(r.created_at)}
                   {editable && <> · <button className="link danger" onClick={() => remove(r.id)}>Sil</button></>}
                 </span>
