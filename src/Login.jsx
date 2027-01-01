@@ -87,8 +87,8 @@ export default function Login({ recovery, onDone }) {
           )}
           {mode !== 'reset' && (
             <Field icon="lock" label="Şifre">
-              <input type={show ? 'text' : 'password'} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder="En az 6 karakter" />
+              <input type={show ? 'text' : 'password'} required minLength={mode === 'login' ? undefined : 8} value={password} onChange={(e) => setPassword(e.target.value)}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'login' ? 'Şifren' : 'En az 8 karakter'} />
               <button type="button" className="eye" onClick={() => setShow(!show)} aria-label={show ? 'Şifreyi gizle' : 'Şifreyi göster'}>{show ? 'Gizle' : 'Göster'}</button>
             </Field>
           )}
@@ -121,6 +121,6 @@ function tr(m) {
   if (/Invalid login/i.test(m)) return 'E-posta veya şifre hatalı.'
   if (/Email not confirmed/i.test(m)) return 'E-posta adresiniz henüz onaylanmamış. Gelen kutunuzu kontrol edin.'
   if (/already registered/i.test(m)) return 'Bu e-posta ile zaten bir hesap var. Giriş yapmayı deneyin.'
-  if (/at least 6/i.test(m)) return 'Şifre en az 6 karakter olmalı.'
+  if (/at least \d+ characters/i.test(m)) return 'Şifre en az 8 karakter olmalı.'
   return m
 }
